@@ -1,0 +1,115 @@
+#pragma GCC optimize("O3,unroll-loops,no-stack-protector,fast-math")
+#include <bits/stdc++.h>
+using namespace std;
+#ifdef ONLINE_JUDGE
+#define debug(...) 42
+#else
+#include "debug.h"
+#endif
+#define int long long
+using ll = long long;
+using ld = long double;
+using pii = pair<int, int>;
+using pll = pair<ll, ll>;
+using vi = vector<int>;
+using vll = vector<ll>;
+const int MOD = 1e9 + 7;
+const int mod = 998244353;
+const int INF = 1e9;
+const ll LINF = 1e18;
+#define print(x) do{ cout << x << '\n'; return; } while(0)
+#define OmPatel() ios::sync_with_stdio(0); cin.tie(0); cout.tie(0)
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define pb push_back
+#define eb emplace_back
+#define ff first
+#define ss second
+#define sz(x) (int)(x).size()
+#define yes cout << "YES\n"
+#define no cout << "NO\n"
+#define fr(i,n) for(int i = 0; i < (n); ++i)
+#define rep(i,a,b) for(int i = (a); i <= (b); ++i)
+#define per(i,a,b) for(int i = (a); i >= (b); --i)
+
+// Global
+struct TwoSAT{
+    int N;
+    vector<vi> g, rg;
+    vi comp, order, vis;
+    TwoSAT(int n){
+        N = n;
+        g.resize(2 * n);
+        rg.resize(2 * n);
+    }
+    int id(int x,int val){
+        return 2 * x + val;
+    }
+    void addEdge(int u,int v){
+        g[u].pb(v);
+        rg[v].pb(u);
+    }
+    void imply(int x,int xv,int y,int yv){
+        addEdge(id(x, xv), id(y, yv));
+    }
+    void addOr(int x,int xv,int y,int yv){
+        imply(x, xv ^ 1, y, yv);
+        imply(y, yv ^ 1, x, xv);
+    }
+    void dfs1(int node){
+        vis[node] = 1;
+        for(auto& it: g[node]) if(!vis[it])
+                dfs1(it);
+        order.pb(node);
+    }
+    void dfs2(int node,int c){
+        comp[node] = c;
+        for(auto& it: rg[node]) if(comp[it]==-1)
+                dfs2(it, c);
+    }
+    bool solve(){
+        vis.assign(2 * N, 0);
+        comp.assign(2 * N, -1);
+        order.clear();
+        fr(i,2*N) if(!vis[i]) dfs1(i);
+        int j = 0;
+        reverse(all(order));
+        fr(i, 2*N) if (comp[i] == -1) dfs2(i, j++);
+        fr(i,N){
+            if(comp[2*i]==comp[2*i+1])
+                return false;
+        }
+        return true;
+    }
+};
+// Main Function
+void solve() {
+    int n;
+    cin >> n;
+    vector<string> a(n), b(n);
+    fr(i, n) cin >> a[i];
+    fr(i, n) cin >> b[i];
+    TwoSAT sat(2*n);
+    fr(i,n){
+        fr(j,n){
+            if(a[i][j]==b[i][j]){
+                // either dont do change or change both row and col
+                sat.addOr(i, 0, j + n, 1);
+                sat.addOr(i, 1, j + n, 0);
+            } else{
+                sat.addOr(i, 1, j + n, 1);
+                sat.addOr(i, 0, j + n, 0);
+                // change either row or col
+            }
+        }
+    }
+    sat.solve() ? yes : no;
+}
+
+signed main() {
+    OmPatel();
+    int _ = 1;
+    cin >> _;
+    while (_-- > 0) solve();
+    return 0;
+}
