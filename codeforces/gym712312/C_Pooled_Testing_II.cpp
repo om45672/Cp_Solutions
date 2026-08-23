@@ -1,0 +1,207 @@
+#pragma GCC optimize("O3,unroll-loops,no-stack-protector,fast-math")
+#include <bits/stdc++.h>
+using namespace std;
+#ifdef ONLINE_JUDGE
+#define debug(...) 42
+#else
+#include "debug.h"
+#endif
+#define int long long
+using ll = long long;
+using ld = long double;
+using pii = pair<int, int>;
+using pll = pair<ll, ll>;
+using vi = vector<int>;
+#define vf views::filter
+const int MOD = 1e9 + 7;
+const int mod = MOD;
+const int INF = 1e9;
+const ll LINF = 1e18;
+#define print(x) do{ cout << x << '\n'; return; } while(0)
+#define OmPatel() ios::sync_with_stdio(0); cin.tie(0); cout.tie(0)
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define pb push_back
+#define eb emplace_back
+#define ff first
+#define ss second
+#define sz(x) (int)(x).size()
+#define yes cout << "YES\n"
+#define no cout << "NO\n"
+#define fr(i,n) for(int i = 0; i < (n); ++i)
+#define rep(i,a,b) for(int i = (a); i <= (b); ++i)
+#define per(i,a,b) for(int i = (a); i >= (b); --i)
+
+// Global
+struct mint{
+    int x;
+ 
+    mint (){ x = 0;}
+    mint (int32_t xx){ x = xx % mod; if (x < 0) x += mod;}
+    mint (long long xx){ x = xx % mod; if (x < 0) x += mod;}
+ 
+    int val(){
+        return x;
+    }
+    mint &operator++(){
+        x++;
+        if (x == mod) x = 0;
+        return *this;
+    }
+    mint &operator--(){
+        if (x == 0) x = mod;
+        x--;
+        return *this;
+    }
+    mint operator++(int32_t){
+        mint result = *this;
+        ++*this;
+        return result;
+    }
+    
+    mint operator--(int32_t){
+        mint result = *this;
+        --*this;
+        return result;
+    }
+    mint& operator+=(const mint &b){
+        x += b.x;
+        if (x >= mod) x -= mod;
+        return *this;
+    }
+    mint& operator-=(const mint &b){
+        x -= b.x;
+        if (x < 0) x += mod;
+        return *this;
+    }
+    mint& operator*=(const mint &b){
+        long long z = x;
+        z *= b.x;
+        z %= mod;
+        x = (int)z;
+        return *this;
+    }
+    mint operator+() const {
+        return *this;
+    }
+    mint operator-() const {
+        return mint() - *this;
+    }
+    mint operator/=(const mint &b){
+        return *this = *this * b.inv();
+    }
+    mint power(long long n) const {
+        mint ok = *this, r = 1;
+        while (n){
+            if (n & 1){
+                r *= ok;
+            }
+            ok *= ok;
+            n >>= 1;
+        }
+        return r;
+    }
+    mint inv() const {
+        return power(mod - 2);
+    }
+    friend mint operator+(const mint& a, const mint& b){ return mint(a) += b;}
+    friend mint operator-(const mint& a, const mint& b){ return mint(a) -= b;}
+    friend mint operator*(const mint& a, const mint& b){ return mint(a) *= b;}
+    friend mint operator/(const mint& a, const mint& b){ return mint(a) /= b;}
+    friend bool operator==(const mint& a, const mint& b){ return a.x == b.x;}
+    friend bool operator!=(const mint& a, const mint& b){ return a.x != b.x;}
+    mint power(mint a, long long n){
+        return a.power(n);
+    }
+    friend ostream &operator<<(ostream &os, const mint &m) {
+        os << m.x;
+        return os;
+    }
+    explicit operator bool() const {
+        return x != 0;
+    }
+};
+ 
+struct factorials{
+    int n;
+    vector <mint> ff, iff;
+    
+    factorials(int nn){
+        n = nn;
+        ff.resize(n + 1);
+        iff.resize(n + 1);
+        
+        ff[0] = 1;
+        for (int i = 1; i <= n; i++){
+            ff[i] = ff[i - 1] * i;
+        }
+        
+        iff[n] = ff[n].inv();
+        for (int i = n - 1; i >= 0; i--){
+            iff[i] = iff[i + 1] * (i + 1);
+        }
+    }
+    
+    mint C(int n, int r){
+        if (n == r) return mint(1);
+        if (n < 0 || r < 0 || r > n) return mint(0);
+        return ff[n] * iff[r] * iff[n - r];
+    }
+    
+    mint P(int n, int r){
+        if (n < 0 || r < 0 || r > n) return mint(0);
+        return ff[n] * iff[n - r];
+    }
+    
+    mint solutions(int n, int r){
+        return C(n + r - 1, n - 1);
+    }
+    
+    mint catalan(int n){
+        return ff[2 * n] * iff[n] * iff[n + 1];
+    }
+};
+ 
+const int PRECOMP = 3e6 + 69;
+factorials F(PRECOMP);
+int get(vi& a, int k, int m) {
+    vi bits;
+    fr(b,63) if(m&(1LL<<b)) bits.pb(b);
+    int p = sz(bits);
+    vi freq(1LL<<p,0);
+    for(auto& it: a){
+        if((it|m)!=m) continue;
+        int mask = 0;
+        fr(j,p){
+            if(it&(1LL<<bits[j])) mask|=(1<<j);
+        }
+        freq[mask]++;
+    }
+    fr(bit,p) fr(mask,1<<p) if(mask&(1LL<<bit)) freq[mask]+=freq[mask^(1LL<<bit)];
+    mint ans = 0;
+    fr(mask,1<<p){
+        int curr = p-__builtin_popcountll(mask);
+        mint ways = F.C(freq[mask],k);
+        if(curr&1) ans-=ways;
+        else ans+=ways;
+    }
+    return ans.val();
+}
+// Main Function
+void solve() {
+    int n,m,k; cin>>n>>m>>k;
+    string ss; cin>>ss;
+    int test = stoll(ss,nullptr,2); // dumb....
+    vi arr(n);
+    for(auto& it: arr){
+        cin>>ss; it = stoll(ss,nullptr,2);
+    }
+    cout<<get(arr,k,test)<<'\n';
+}
+
+signed main() {
+    OmPatel();
+    int _ = 1;
+    while (_ --> 0x0) solve();
+    return 0;
+}
